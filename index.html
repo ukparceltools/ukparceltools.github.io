@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK Parcel &amp; Locker Size Checker — Royal Mail &amp; InPost (cm)</title>
+  <meta name="description" content="Check if your Vinted, eBay UK, or Depop parcel fits Royal Mail Letter, Large Letter, Small Parcel, Medium Parcel, or InPost UK locker sizes in cm and kg." />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #111827;
+      padding: 20px 14px 40px;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 6px 24px rgba(17, 24, 39, 0.08);
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    .sub { font-size: 14px; color: #4b5563; margin: 0 0 18px; line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #374151; }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    .btn {
+      width: 100%;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .results { margin-top: 18px; display: grid; gap: 10px; }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .fit { background: #dcfce7; color: #166534; }
+    .no { background: #fee2e2; color: #991b1b; }
+    .meta { font-size: 12px; color: #4b5563; margin-top: 3px; }
+    .ad-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+    }
+    .ad-btn {
+      display: inline-block;
+      background: #1f2937;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .note { font-size: 11px; color: #6b7280; margin-top: 10px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>UK Parcel &amp; Locker Size Checker</h1>
+    <p class="sub">Enter your packed box or mailer size in cm (any side order works) and weight in kg to check Royal Mail and InPost UK tiers.</p>
+
+    <div class="grid">
+      <div>
+        <label for="sideA">Side 1 (cm)</label>
+        <input id="sideA" type="number" step="0.1" min="0.1" value="32" />
+      </div>
+      <div>
+        <label for="sideB">Side 2 (cm)</label>
+        <input id="sideB" type="number" step="0.1" min="0.1" value="22" />
+      </div>
+      <div>
+        <label for="sideC">Side 3 / Thickness (cm)</label>
+        <input id="sideC" type="number" step="0.1" min="0.1" value="2.2" />
+      </div>
+      <div>
+        <label for="weight">Weight (kg)</label>
+        <input id="weight" type="number" step="0.05" min="0.01" value="0.5" />
+      </div>
+    </div>
+
+    <button class="btn" type="button" onclick="checkParcel()">Check Parcel Fit</button>
+    <div id="results" class="results"></div>
+
+    <div class="ad-box">
+      <a class="ad-btn" href="YOUR_MONETAG_SMARTLINK_HERE" target="_blank" rel="nofollow sponsored noopener">
+        Compare UK Packaging &amp; Shipping Offers (Sponsored)
+      </a>
+      <p class="note">Always allow 0.5–1 cm for tape and bulging mailers. Verify current carrier limits before posting.</p>
+    </div>
+  </div>
+
+  <script>
+    const TIERS = [
+      { name: "Royal Mail Letter", dims: [24, 16.5, 0.5], maxKg: 0.1 },
+      { name: "Royal Mail Large Letter", dims: [35.3, 25, 2.5], maxKg: 0.75 },
+      { name: "Royal Mail Small Parcel", dims: [45, 35, 16], maxKg: 2 },
+      { name: "Royal Mail Medium Parcel", dims: [61, 46, 46], maxKg: 20 },
+      { name: "InPost UK — Small Locker", dims: [64, 38, 8], maxKg: 15 },
+      { name: "InPost UK — Medium Locker", dims: [64, 38, 19], maxKg: 15 },
+      { name: "InPost UK — Large Locker", dims: [64, 38, 41], maxKg: 15 }
+    ];
+
+    function checkParcel() {
+      const vals = [
+        parseFloat(document.getElementById("sideA").value) || 0,
+        parseFloat(document.getElementById("sideB").value) || 0,
+        parseFloat(document.getElementById("sideC").value) || 0
+      ].sort((a, b) => b - a);
+      const kg = parseFloat(document.getElementById("weight").value) || 0;
+
+      const out = document.getElementById("results");
+      out.innerHTML = TIERS.map((tier) => {
+        const limit = [...tier.dims].sort((a, b) => b - a);
+        const dimFit = vals[0] <= limit[0] && vals[1] <= limit[1] && vals[2] <= limit[2];
+        const kgFit = kg <= tier.maxKg;
+        const ok = dimFit && kgFit;
+
+        let detail = `Max ${tier.dims.join(" × ")} cm · up to ${tier.maxKg} kg`;
+        if (!dimFit) {
+          detail += " · Too large on one or more sides";
+        } else if (!kgFit) {
+          detail += ` · Over weight by ${(kg - tier.maxKg).toFixed(2)} kg`;
+        } else {
+          const spare = Math.min(limit[0] - vals[0], limit[1] - vals[1], limit[2] - vals[2]);
+          detail += ` · Tightest margin: ${spare.toFixed(1)} cm`;
+        }
+
+        return `
+          <div class="card">
+            <div>
+              <strong>${tier.name}</strong>
+              <div class="meta">${detail}</div>
+            </div>
+            <span class="badge ${ok ? "fit" : "no"}">${ok ? "FITS" : "TOO BIG"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    checkParcel();
+  </script>
+</body>
+</html>
